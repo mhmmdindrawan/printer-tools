@@ -4,8 +4,8 @@ Windows only:  python -m tests.compare_with_original path\\to\\Printer_tools_V3.
 
 Commands go to a named pipe (instead of a COM port) and to 127.0.0.1:9100 (instead of an Ethernet
 printer). The original starts with "USB" selected, which is a REAL printer if one is attached, so every
-click first checks that a fake printer is selected. "MAC MODIFY" is not pressed, because the original then also
-runs "arp -d", which clears the ARP table of this computer.
+click first checks that a fake printer is selected. "MAC MODIFY" is pressed only without
+administrator rights: the original then also runs "arp -d", which Windows refuses for normal users.
 """
 
 import ctypes
@@ -148,6 +148,13 @@ def bluetooth_cases(o):
 def network_cases(o):
     yield "ip", lambda: o.address(1022, "192.168.1.55"), 1036, p.set_ip(IPv4Address("192.168.1.55"))
     yield "mask", lambda: o.address(1024, "255.255.254.0"), 1038, p.set_mask(IPv4Address("255.255.254.0"))
+    if not ctypes.windll.shell32.IsUserAnAdmin():
+        mac = "02:1A:2B:3C:4D:5E"
+
+        def prepare_mac():
+            for i, part in enumerate(mac.split(":")):
+                o.text(1025 + i, part)
+        yield "mac", prepare_mac, 1037, p.set_mac(p.parse_mac(mac))
     yield "gateway", lambda: o.address(1023, "192.168.1.254"), 1039, p.set_gateway(IPv4Address("192.168.1.254"))
 
 

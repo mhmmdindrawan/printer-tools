@@ -61,3 +61,10 @@ Untuk MN, `teks` adalah ASCII: `9600,0,0` pada BT2.0 atau `9600` pada BT4.0.
 - Batas waktu 3 detik. Exe asli bisa macet lebih dari satu menit.
 - `arp -d` tidak dijalankan, karena menghapus tabel ARP komputer dan butuh hak administrator. Jika printer
   tidak terjangkau setelah MAC diganti, jalankan `arp -d` (Windows) atau `sudo ip neigh flush all` (Linux).
+
+## Verifikasi
+
+- 120 perintah dibandingkan langsung antara exe asli dan aplikasi ini (`tests/compare_with_original.py`):
+  semuanya identik.
+- Semua fungsi hasil dekompilasi Ghidra yang membuka perangkat, mengirim data, atau menjalankan program
+  sudah tercakup di dokumen ini.
