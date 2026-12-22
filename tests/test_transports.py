@@ -1,3 +1,4 @@
+import io
 import os
 import sys
 import threading
@@ -53,6 +54,13 @@ class DeviceTest(unittest.TestCase):
 
 @unittest.skipUnless(sys.platform.startswith("linux"), "uses Linux pseudo devices")
 class LinuxDeviceTest(unittest.TestCase):
+    def test_serial_ports_without_hardware_are_hidden(self):
+        ports = [mock.Mock(device=d) for d in ("/dev/ttyUSB0", "/dev/ttyS1", "/dev/ttyS0")]
+        types = {"/sys/class/tty/ttyS0/type": "4\n", "/sys/class/tty/ttyS1/type": "0\n"}
+        with mock.patch.object(t.list_ports, "comports", return_value=ports), \
+                mock.patch("builtins.open", lambda path: io.StringIO(types[path])):
+            self.assertEqual(["/dev/ttyS0", "/dev/ttyUSB0"], t.list_serial_ports())
+
     def test_serial(self):
         import pty
         import tty

@@ -31,8 +31,19 @@ class NoReplyError(PrinterError):
 
 
 def list_serial_ports():
-    # Linux reports a serial port of the mainboard only if the hardware exists.
-    return sorted((p.device for p in list_ports.comports()), key=lambda d: (len(d), d))
+    ports = [p.device for p in list_ports.comports() if not _is_empty_slot(p.device)]
+    return sorted(ports, key=lambda d: (len(d), d))
+
+
+def _is_empty_slot(device):
+    """Linux creates /dev/ttyS0 to ttyS31 even without hardware; their UART type is then 0."""
+    if not device.startswith("/dev/ttyS"):
+        return False
+    try:
+        with open("/sys/class/tty/%s/type" % device[len("/dev/"):]) as f:
+            return f.read().strip() == "0"
+    except OSError:
+        return False
 
 
 class SerialTransport:
