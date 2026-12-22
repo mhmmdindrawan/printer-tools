@@ -23,6 +23,18 @@ powershell -ExecutionPolicy Bypass -File scripts\build-windows.ps1
 
 ## Ubuntu / Lubuntu
 
+### Paket .deb
+
+```bash
+sh scripts/build-deb.sh
+sudo apt install ./dist/printer-tools_1.0.0_all.deb
+sudo usermod -aG lp,dialout $USER   # akses printer; logout lalu login lagi
+```
+
+Buka **Printer Tools** dari menu aplikasi atau ketik `printer-tools`. Untuk menghapus: `sudo apt remove printer-tools`.
+
+### Tanpa .deb
+
 ```bash
 sh scripts/install-linux.sh   # sekali saja, lalu logout dan login lagi
 ./run-linux.sh
